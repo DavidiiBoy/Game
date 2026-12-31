@@ -1,10 +1,28 @@
 use bevy::prelude::*;
 
 #[derive(Component)]
+#[require(Camera2d)]
+pub struct MainCamera;
+
+#[derive(Component)]
+#[require(Camera2d)]
+pub struct MiniMap;
+
+#[derive(Component)]
 pub struct Weapon {
     pub durability: f32,
     pub damage: f32,
     pub name: &'static str,
+}
+
+impl Weapon {
+    pub fn new(durability: f32, damage: f32, name: &'static str) -> Weapon {
+        Weapon {
+            durability,
+            damage,
+            name,
+        }
+    }
 }
 
 #[derive(Component)]
@@ -14,9 +32,27 @@ pub struct Player {
     pub equipped_weapon: Weapon,
 }
 
+impl Player {
+    pub fn new(hitbox: Vec2, health: f32, equipped_weapon: Weapon) -> Player {
+        Player {
+            hitbox,
+            health,
+            equipped_weapon,
+        }
+    }
+}
+
 #[derive(Component)]
 pub struct Wall {
     pub hitbox: Vec2,
+}
+
+impl Wall {
+    pub fn new(hitbox: Vec2) -> Wall {
+        Wall {
+            hitbox,
+        }
+    }
 }
 
 #[derive(Component)]
@@ -33,6 +69,15 @@ impl Default for Enemy {
 pub struct FireWizard {
     pub hitbox: Vec2,
     pub health: f32,
+}
+
+impl FireWizard {
+    pub fn new(hitbox: Vec2, health: f32) -> FireWizard {
+        FireWizard {
+            hitbox,
+            health,
+        }
+    }
 }
 
 

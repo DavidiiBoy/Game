@@ -26,10 +26,7 @@ fn spawn_enemy(
     if cooldown.time >= FIRE_WIZARD_SPAWN_COOLDOWN {
         cooldown.time = 0.0;
         commands.spawn((
-            FireWizard {
-                hitbox: Vec2::new(35.0, 35.0),
-                health: 20.0,
-            },
+            FireWizard::new(Vec2::new(35.0, 35.0),20.0),
             Sprite::from_image(asset_server.load("assets\\enemies\\fire_wizard.png")),
             Transform::from_translation(Vec3::new(
                 player.translation.x - 500.0,
@@ -50,6 +47,10 @@ fn move_enemies(
     let player_position = player.translation.truncate();
 
     for (mut enemy_transform, fire_wizard) in &mut enemies {
+        if fire_wizard.health <= 0.0 {
+            continue;
+        }
+
         let enemy_position = enemy_transform.translation.truncate();
         let direction = (player_position - enemy_position).normalize_or_zero();
         let speed = FIRE_WIZARD_SPEED * time.delta_secs();
