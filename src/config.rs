@@ -1,3 +1,7 @@
-use bevy::math::Vec2;
-
 pub const CAMERA_FOLLOW_SPEED: f32 = 2.5;
+
+pub const FIRE_WIZARD_SPAWN_COOLDOWN: f32 = 1.5;
+pub const FIRE_WIZARD_SPEED: f32 = 75.0;
+
+pub const PLAYER_SPEED: f32 = 150.0;
+pub const PLAYER_SPRINTING_MULTIPLIER: f32 = 2.0;

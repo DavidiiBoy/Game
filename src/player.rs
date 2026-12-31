@@ -1,12 +1,12 @@
 use bevy::prelude::*;
-#[path = "components.rs"]
-mod components;
-use components::*;
+use crate::components::*;
+use crate::config::*;
 
 pub struct PlayerPlugin;
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, setup_player);
+        app.add_systems(Update, move_player);
     }
 }
 
@@ -17,10 +17,46 @@ pub fn setup_player(
     commands.spawn((
         Player {hitbox: Vec2::new(50.0, 50.0), health: 100.0, equipped_weapon: Weapon {durability: f32::INFINITY, damage: 7.0, name: "fists"}},
         Sprite::from_image(asset_server.load("assets/enemies/fire_wizard.png")), //TODO
-        Transform::from_translation(Vec3::new(0.0, 0.0, 0.0)),
+        Transform::from_translation(Vec3::new(0.0, 0.0, 0.0)).with_scale(Vec3::new(2.0, 2.0, 2.0)),
     ));
 }
 
 pub fn move_player(
-    mut player: Single<(&mut Transform, &Player)>
-) {}
+    walls: Query<(&Transform, &Wall)>,
+    mut player: Single<(&mut Transform, &Player), Without<Wall>>,
+    keys: Res<ButtonInput<KeyCode>>,
+    time: Res<Time>,
+) {
+    let mut sprint = 1.0;
+    if keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight) {
+        sprint = PLAYER_SPRINTING_MULTIPLIER;
+    }
+
+    let mut direction = Vec2::ZERO;
+    if keys.pressed(KeyCode::KeyW) {
+        direction.y += 1.0;
+    } if keys.pressed(KeyCode::KeyD) {
+        direction.x += 1.0;
+    } if keys.pressed(KeyCode::KeyS) {
+        direction.y -= 1.0;
+    } if keys.pressed(KeyCode::KeyA) {
+        direction.x -= 1.0;
+    }
+
+    let movement = direction.normalize_or_zero()
+        * PLAYER_SPEED
+        * sprint
+        * time.delta_secs();
+
+    let mut next = *player.0;
+    next.translation.x += movement.x;
+    if !collision((&next, &player.1.hitbox), &walls) {
+        player.0.translation.x = next.translation.x;
+    }
+
+    let mut next = *player.0;
+    next.translation.y += movement.y;
+    if !collision((&next, &player.1.hitbox), &walls) {
+        player.0.translation.y = next.translation.y;
+    }
+}

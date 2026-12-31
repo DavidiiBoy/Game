@@ -1,15 +1,19 @@
 use bevy::prelude::*;
+
 mod player;
-use crate::player::*;
+mod enemies;
 mod config;
-use crate::config::*;
 mod components;
+
+use crate::player::*;
+use crate::config::*;
 use crate::components::*;
+use crate::enemies::*;
 
 pub fn main() {
     App::new()
-    .insert_resource(ClearColor(Color::srgb_u8(221, 78, 17)))
-    .add_plugins((DefaultPlugins, PlayerPlugin))
+    .insert_resource(ClearColor(Color::srgb_u8(201, 58, 0)))
+    .add_plugins((DefaultPlugins, PlayerPlugin, SetupPlugin, EnemyPlugin))
     .run();
 }
 
@@ -17,7 +21,7 @@ pub struct SetupPlugin;
 impl Plugin for SetupPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, (background_music, setup_camera));
-        app.add_systems(Update, (update_camera));
+        app.add_systems(Update, update_camera);
     }
 }
 
