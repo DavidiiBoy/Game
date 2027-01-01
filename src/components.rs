@@ -30,14 +30,16 @@ pub struct Player {
     pub hitbox: Vec2,
     pub health: f32,
     pub equipped_weapon: Weapon,
+    pub sprite_index: u32,
 }
 
 impl Player {
-    pub fn new(hitbox: Vec2, health: f32, equipped_weapon: Weapon) -> Player {
+    pub fn new(hitbox: Vec2, health: f32, equipped_weapon: Weapon, sprite_index: u32) -> Player {
         Player {
             hitbox,
             health,
             equipped_weapon,
+            sprite_index,
         }
     }
 }

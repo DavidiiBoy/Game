@@ -1,42 +1,29 @@
 use bevy::camera::Viewport;
-use bevy::color::palettes::tailwind::RED_950;
 use bevy::prelude::*;
 
 mod player;
 mod enemies;
 mod config;
 mod components;
+mod levels;
 
 use crate::player::*;
 use crate::config::*;
 use crate::components::*;
 use crate::enemies::*;
+use crate::levels::*;
 
 pub fn main() {
     App::new()
     .insert_resource(ClearColor(Color::srgb_u8(201, 58, 0)))
-    .add_plugins((DefaultPlugins, PlayerPlugin, SetupPlugin, EnemyPlugin))
-    .add_systems(Startup, wall_test)
+    .add_plugins((DefaultPlugins, PlayerPlugin, SetupPlugin, EnemyPlugin, LevelPlugin))
     .run();
-}
-
-pub fn wall_test(
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<ColorMaterial>>
-) {
-    commands.spawn((
-        Wall::new(Vec2::new(100.0, 500.0)),
-        Mesh2d(meshes.add(Rectangle::new(100.0, 500.0))),
-        MeshMaterial2d(materials.add(ColorMaterial::from_color(RED_950))),
-        Transform::from_translation(Vec3::new(-200.0, 0.0, 0.0))
-    ));
 }
 
 pub struct SetupPlugin;
 impl Plugin for SetupPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, (background_music, setup_camera, setup_minimap, zoom_minimap).chain());
+        app.add_systems(Startup, (background_music, setup_camera, setup_minimap, zoom).chain());
         app.add_systems(Update, update_cameras);
     }
 }
@@ -101,7 +88,7 @@ pub fn setup_minimap(
             right: px(0),
             width: px(405),
             height: px(305),
-            border: px(4).into(),
+            border: px(2).into(),
             ..default()
         },
         UiTargetCamera(minimap_camera),
@@ -109,11 +96,16 @@ pub fn setup_minimap(
     ));
 }
 
-pub fn zoom_minimap(
-    mut projection: Single<&mut Projection, With<MiniMap>>
+pub fn zoom(
+    mut projection1: Single<&mut Projection, With<MiniMap>>,
+    mut projection2: Single<&mut Projection, (Without<MiniMap>, With<MainCamera>)>
 ) {
-    let Projection::Orthographic(orthographic) = projection.as_mut() else {
+    let Projection::Orthographic(orthographic) = projection1.as_mut() else {
         return;
     };
-    orthographic.scale += 6.0;
+    orthographic.scale += 4.0;
+    let Projection::Orthographic(orthographic) = projection2.as_mut() else {
+        return;
+    };
+    orthographic.scale -= 0.5;
 }

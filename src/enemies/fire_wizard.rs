@@ -16,25 +16,30 @@ struct FireWizardSpawnCooldown {
 }
 
 fn spawn_enemy(
+    walls: Query<(&Transform, &Wall)>,
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     mut cooldown: ResMut<FireWizardSpawnCooldown>,
     time: Res<Time>,
-    player: Single<&Transform, With<Player>>,
+    player: Single<(&Transform, &Player)>,
 ) {
     cooldown.time += time.delta_secs();
     if cooldown.time >= FIRE_WIZARD_SPAWN_COOLDOWN {
         cooldown.time = 0.0;
-        commands.spawn((
-            FireWizard::new(Vec2::new(35.0, 35.0),20.0),
-            Sprite::from_image(asset_server.load("assets\\enemies\\fire_wizard.png")),
-            Transform::from_translation(Vec3::new(
-                player.translation.x - 500.0,
-                player.translation.y,
-                player.translation.z,
-            ))
-            .with_scale(Vec3::new(2.0, 2.0, 2.0)),
+        let spawn_transform = Transform::from_translation(Vec3::new(
+            player.0.translation.x - 500.0,
+            player.0.translation.y,
+            player.0.translation.z,
         ));
+        if !collision((&spawn_transform, &Vec2::new(35.0, 35.0)), &walls) {
+            commands.spawn((
+                FireWizard::new(Vec2::new(35.0, 35.0), 20.0),
+                Sprite::from_image(
+                    asset_server.load("assets\\enemies\\fire_wizard\\fire_wizard.png"),
+                ),
+                spawn_transform,
+            ));
+        }
     }
 }
 
